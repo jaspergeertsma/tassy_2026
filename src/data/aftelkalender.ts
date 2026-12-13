@@ -26,55 +26,55 @@ export const quotes: DagQuote[] = [
   {
     datum: '2026-12-17',
     tekst:
-      'Geland. Ik loop hier tien uur op je voor, dus ik heb jouw dag al gezien: hij wordt prima. Iets minder leuk dan mét mij, maar prima.',
+      'Geland. Ik loop hier tien uur op je voor, dus ik heb jouw dag al gezien: hij wordt best prima. Iets minder leuk dan mét mij, maar best prima.',
   },
   {
     datum: '2026-12-18',
     tekst:
-      'Vrijdag. Normaal sta ik nu bij je bureau met een verhaal dat net iets te lang duurt. Geniet van de stilte. Ik weet dat je hem stiekem haat.',
+      'Vrijdagochtend, padeltraining. Vandaag mag je ongestraft elke bal keihard in het net smashen en er net zo hard achteraan vloeken. Ik ben er toch niet. Het afleren begint weer als ik terug ben. Geniet ervan: dit is de enige vrijdag waarop je gegarandeerd ongeslagen blijft.',
   },
   {
     datum: '2026-12-19',
     tekst:
-      'Het is weekend, dus eigenlijk zouden we elkaar nu ook niet zien. Toch voelt het anders. Een gewoon weekend weet dat er een maandag komt. Ik mis je, gewoon.',
+      'Zaterdag, eerste dag op de piste. Jij in je geliefde Saalbach, ik aan de andere kant van de wereld. Jij in de sneeuw, ik in de zon. Precies tegenovergesteld, en toch missen we hetzelfde. Ik mis je, gewoon.',
   },
   {
     datum: '2026-12-20',
     tekst:
-      'Vandaag een wombat gezien. Rond, licht chagrijnig en vooral bezig met niet gestoord worden. Ik moest meteen aan jou denken. Op maandagochtend dan.',
+      'Vandaag een Tasmaanse duivel gezien. Klein, enorme mond, en als er iets tegenzit krijst hij zo hard dat het halve bos meeluistert. Ik moest meteen aan jou denken. Bij de après-ski dan.',
   },
   {
     datum: '2026-12-21',
     tekst:
-      'Maandag zonder mij. Je moet koffie halen met mensen die níet weten hoe jij hem drinkt en die je grapjes niet snappen. Zwaar. Ik leef met je mee, vanaf een terras in de zon.',
+      'Maandag. Kleine vraag: hoe vaak heb je al op je billen gezeten? Eerlijk zijn. Ik zie het straks toch aan de blauwe plekken. En aan hoe je gaat zitten.',
   },
   {
     datum: '2026-12-22',
     tekst:
-      'Hier is het zomer en de dagen duren eindeloos. Toch zou ik er zo een paar inruilen voor één grijze dinsdag naast jou.',
+      'Hier is het zomer en de dagen duren eindeloos. Jij staat tussen de sneeuw en de bergen. Allebei op een prachtige plek, en toch zou ik het zo inruilen voor één grijze dinsdag naast jou.',
   },
   {
     datum: '2026-12-23',
     tekst:
-      'Vandaag gaan de koffers weer de auto in. Nieuwe plek, nieuw uitzicht, zelfde probleem: jij zit er niet bij.',
+      'Jij zit nu vast in een gondel met zes vreemden in skipak, allemaal net te dichtbij. Ik zit in de auto, ingeklemd tussen mijn koffers. We hebben allebei het verkeerde gezelschap.',
   },
   {
     datum: '2026-12-24',
     feest: 'kerst',
     tekst:
-      'Kerstavond. Bij jou is het donker, koud en gezellig. Bij mij is het 25 graden en voelt het toch niet helemaal compleet. Steek een kaarsje aan en doe alsof ik naast je zit. Ik doe hetzelfde, maar dan met zonnebrand.',
+      'Kerstavond. Bij jou sneeuw, berghutten en waarschijnlijk één glühwein te veel. Bij mij 25 graden. Klinkt allebei goed, maar het voelt niet helemaal compleet. Steek een kaarsje aan en doe alsof ik naast je zit. Ik doe hetzelfde, maar dan met zonnebrand.',
   },
   {
     datum: '2026-12-25',
     feest: 'kerst',
     tekst:
-      'Vrolijk kerstfeest! Je cadeau is onderweg, alleen een beetje vertraagd. Verwachte bezorging: woensdag 6 januari. Niet retourneren, geen bon.',
+      'Vrolijk kerstfeest, daar in de sneeuw! Je cadeau is onderweg, alleen een beetje vertraagd. Vanaf woensdag 6 januari kun je hem afhalen bij je favoriete pakketpunt in Uddel. Niet retourneren, geen bon.',
   },
   {
     datum: '2026-12-26',
     feest: 'kerst',
     tekst:
-      'Tweede kerstdag: de dag waarop iedereen te veel heeft gegeten en niemand dat toegeeft. Leg die laatste kerstkransjes even neer en denk aan mij. Of eet ze op en denk aan mij. Allebei goed. O ja: we zijn precies halverwege.',
+      'Tweede kerstdag. Jij staat vanavond vast weer op een tafel in een après-skihut mee te brüllen met liedjes waarvan je de tekst niet kent. Ik zie het voor me en ik mis het nu al. Goed nieuws: we zijn precies halverwege.',
   },
   {
     datum: '2026-12-27',
@@ -100,18 +100,18 @@ export const quotes: DagQuote[] = [
     datum: '2026-12-31',
     feest: 'oud',
     tekst:
-      'Oudejaarsdag! Om twee uur ’s middags jouw tijd knalt hier het nieuwe jaar al. Dan proost ik op jou. Jij hebt daarna nog tien uur voor oliebollen en goede voornemens. Tip voor nummer één: mij vaker zien.',
+      'Oudejaarsdag! Om twee uur ’s middags jouw tijd knalt hier het nieuwe jaar al. Dan proost ik op jou, en op 2027. Ik heb het gevoel dat de tijd ons dit jaar wat meer van zijn plannen gaat laten zien. Ik ben benieuwd. Jij toch ook?',
   },
   {
     datum: '2027-01-01',
     feest: 'nieuw',
     tekst:
-      'Gelukkig nieuwjaar! Ik heb 2027 tien uur eerder getest dan jij: hij werkt. Mijn goede voornemen is minder tijd zonder jou. Ik begin woensdag.',
+      'Gelukkig nieuwjaar. Ik was tien uur eerder in 2027 dan jij, en mijn eerste wens ging over jou. Ik vertel hem niet, anders komt hij niet uit. Woensdag kom ik hem in het echt brengen.',
   },
   {
     datum: '2027-01-02',
     tekst:
-      'Statusupdate uit het verre zuiden: bruiner, uitgerust, ietsje ronder. Dat uitgeruste gaat over zodra ik terug ben. Jij bent namelijk geen rustgevend mens. Gelukkig maar.',
+      'Statusupdate uit het verre zuiden: bruiner, uitgerust, ietsje ronder. Dat uitgeruste gaat over zodra ik terug ben. We hebben een hoop bila’s in te plannen om alle verloren tijd in te halen.',
   },
   {
     datum: '2027-01-03',
@@ -126,7 +126,7 @@ export const quotes: DagQuote[] = [
   {
     datum: '2027-01-05',
     tekst:
-      'Nog één nacht slapen. Ik waarschijnlijk niet, door de jetlag. Jij hopelijk ook niet, om heel andere redenen. Je krijgt me morgen in de onbewerkte versie: gebroken, wazig en blij. Vind me toch maar leuk.',
+      'Nog één nacht slapen. Ik waarschijnlijk niet, door de jetlag. Jij hopelijk ook niet, om heel andere redenen. Je krijgt me morgen in de onbewerkte versie: gebroken, wazig, maar blij en enthousiast. Vind me toch maar leuk.',
   },
   {
     datum: '2027-01-06',
