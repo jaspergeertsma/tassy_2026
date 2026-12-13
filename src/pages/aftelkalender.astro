@@ -1,0 +1,1213 @@
+---
+// Verborgen pagina: niet gelinkt vanuit de navigatie en niet indexeerbaar.
+// Alleen bereikbaar voor wie de exacte URL kent.
+import { quotes, plaagjes } from '../data/aftelkalender';
+
+// Teksten gaan versleuteld (base64) mee, zodat je niet via 'bron bekijken' vooruit kunt lezen.
+const payload = Buffer.from(JSON.stringify({ quotes, plaagjes }), 'utf8').toString('base64');
+
+const dagFmt = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', timeZone: 'UTC' });
+const maandFmt = new Intl.DateTimeFormat('nl-NL', { month: 'short', timeZone: 'UTC' });
+
+const tegels = quotes.map((q, i) => {
+  const d = new Date(`${q.datum}T12:00:00Z`);
+  return {
+    i,
+    datum: q.datum,
+    weekdag: dagFmt.format(d).replace('.', ''),
+    dag: d.getUTCDate(),
+    maand: maandFmt.format(d).replace('.', ''),
+    feest: q.feest ?? '',
+  };
+});
+
+const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', weerzien: '♥' };
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#120d26" />
+    <title>Aftellen</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff8fa3' d='M16 28s-11-6.6-11-14.2C5 9.5 8.2 6.5 11.8 6.5c2 0 3.4 1 4.2 2.4.8-1.4 2.2-2.4 4.2-2.4 3.6 0 6.8 3 6.8 7.3C27 21.4 16 28 16 28z'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300;1,9..144,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="lucht" aria-hidden="true"></canvas>
+
+    <main data-q={payload}>
+      <!-- Aftellen -->
+      <header class="held">
+        <p class="boventitel" id="boventitel">Nog maar</p>
+        <div class="teller" id="teller" role="timer" aria-live="off">
+          <div class="vak"><span class="getal" data-eenheid="d">00</span><span class="label">dagen</span></div>
+          <div class="vak"><span class="getal" data-eenheid="u">00</span><span class="label">uur</span></div>
+          <div class="vak"><span class="getal" data-eenheid="m">00</span><span class="label">min</span></div>
+          <div class="vak"><span class="getal" data-eenheid="s">00</span><span class="label">sec</span></div>
+        </div>
+        <h1 class="vandaag-groot" id="vandaagGroot" hidden>Vandaag!</h1>
+        <p class="doel" id="doel">tot <em>woensdag 6 januari</em></p>
+        <p class="klokken" id="klokken" hidden>
+          <span><small>hier</small> <b id="klokHier">--:--</b></span>
+          <span class="scheiding" aria-hidden="true">·</span>
+          <span><small>daar</small> <b id="klokDaar">--:--</b></span>
+        </p>
+      </header>
+
+      <!-- Reisbalk -->
+      <section class="reis" aria-label="Voortgang">
+        <div class="reis-labels">
+          <span>15 dec</span>
+          <span>6 jan</span>
+        </div>
+        <div class="baan">
+          <div class="vulling" id="vulling"></div>
+          <svg class="vliegtuig" id="vliegtuig" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
+            ></path>
+          </svg>
+          <svg class="eindhart" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M16 28s-11-6.6-11-14.2C5 9.5 8.2 6.5 11.8 6.5c2 0 3.4 1 4.2 2.4.8-1.4 2.2-2.4 4.2-2.4 3.6 0 6.8 3 6.8 7.3C27 21.4 16 28 16 28z"
+            ></path>
+          </svg>
+        </div>
+        <p class="reis-tekst" id="reisTekst"></p>
+      </section>
+
+      <!-- Quote van de dag -->
+      <section class="podium" aria-live="polite">
+        <button class="envelop" id="envelop" type="button" hidden aria-label="Open de envelop van vandaag">
+          <span class="env-achter"></span>
+          <span class="env-brief"></span>
+          <span class="env-voor"></span>
+          <span class="env-klep"></span>
+          <span class="zegel"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s-11-6.6-11-14.2C5 9.5 8.2 6.5 11.8 6.5c2 0 3.4 1 4.2 2.4.8-1.4 2.2-2.4 4.2-2.4 3.6 0 6.8 3 6.8 7.3C27 21.4 16 28 16 28z"></path></svg></span>
+          <span class="env-hint">tik om te openen</span>
+        </button>
+
+        <article class="kaart" id="kaart" hidden>
+          <p class="kaart-datum" id="kaartDatum"></p>
+          <blockquote class="kaart-tekst" id="kaartTekst"></blockquote>
+          <p class="kaart-groet">x</p>
+          <button class="terug" id="terug" type="button" hidden>← terug naar vandaag</button>
+        </article>
+      </section>
+
+      <!-- Kalender -->
+      <section class="kalender" aria-label="Aftelkalender">
+        <h2>Elke dag een deurtje</h2>
+        <ol class="raster" id="raster">
+          {
+            tegels.map((t) => (
+              <li>
+                <button
+                  class:list={['tegel', t.feest && `feest-${t.feest}`]}
+                  type="button"
+                  data-i={t.i}
+                  data-datum={t.datum}
+                >
+                  <span class="t-weekdag">{t.weekdag}</span>
+                  <span class="t-dag">{t.dag}</span>
+                  <span class="t-maand">{t.maand}</span>
+                  {t.feest && <span class="t-icoon">{icoon[t.feest]}</span>}
+                  <svg class="t-slot" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" />
+                  </svg>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+      type Feest = 'kerst' | 'oud' | 'nieuw' | 'weerzien';
+      interface DagQuote {
+        datum: string;
+        tekst: string;
+        feest?: Feest;
+      }
+
+      const main = document.querySelector('main') as HTMLElement;
+      const bytes = Uint8Array.from(atob(main.dataset.q ?? ''), (c) => c.charCodeAt(0));
+      const { quotes, plaagjes } = JSON.parse(new TextDecoder().decode(bytes)) as {
+        quotes: DagQuote[];
+        plaagjes: string[];
+      };
+      main.removeAttribute('data-q');
+
+      const START = quotes[0].datum;
+      const EIND = quotes[quotes.length - 1].datum;
+      // 15 dec 00:00 en 6 jan 00:00 Nederlandse tijd (CET = UTC+1)
+      const START_MS = Date.UTC(2026, 11, 14, 23, 0, 0);
+      const DOEL_MS = Date.UTC(2027, 0, 5, 23, 0, 0);
+
+      // Testen kan met ?test=2026-12-25 in de URL
+      const test = new URLSearchParams(location.search).get('test');
+      const geladen = Date.now();
+      const testStart = test && /^\d{4}-\d{2}-\d{2}$/.test(test) ? Date.parse(`${test}T09:30:00+01:00`) : null;
+      const nu = () => (testStart ? testStart + (Date.now() - geladen) : Date.now());
+
+      const datumNL = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Amsterdam',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+      const tijd = (tz: string) =>
+        new Intl.DateTimeFormat('nl-NL', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+      const tijdHier = tijd('Europe/Amsterdam');
+      const tijdDaar = tijd('Australia/Hobart');
+      const langeDatum = new Intl.DateTimeFormat('nl-NL', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+      });
+      const leesbaar = (iso: string) => langeDatum.format(new Date(`${iso}T12:00:00Z`));
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+      // ---------- Status ----------
+      const vandaagISO = datumNL.format(nu());
+      const fase: 'voor' | 'tijdens' | 'na' = vandaagISO < START ? 'voor' : vandaagISO > EIND ? 'na' : 'tijdens';
+      const vandaagIdx = quotes.findIndex((q) => q.datum === vandaagISO);
+
+      const OPEN_KEY = 'aftel-open';
+      const geopend = new Set<string>(JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]'));
+      const markeerGeopend = (iso: string) => {
+        geopend.add(iso);
+        localStorage.setItem(OPEN_KEY, JSON.stringify([...geopend]));
+      };
+
+      // ---------- Teller ----------
+      const getallen = Object.fromEntries(
+        [...document.querySelectorAll<HTMLElement>('.getal')].map((el) => [el.dataset.eenheid, el]),
+      );
+      const zet = (eenheid: string, waarde: number) => {
+        const el = getallen[eenheid];
+        const tekst = String(waarde).padStart(2, '0');
+        if (el.textContent !== tekst) {
+          el.textContent = tekst;
+          if (!reduceMotion) {
+            el.classList.remove('tik');
+            void el.offsetWidth;
+            el.classList.add('tik');
+          }
+        }
+      };
+
+      function tik() {
+        const t = nu();
+        const rest = DOEL_MS - t;
+        if (rest > 0) {
+          const s = Math.floor(rest / 1000);
+          zet('d', Math.floor(s / 86400));
+          zet('u', Math.floor((s % 86400) / 3600));
+          zet('m', Math.floor((s % 3600) / 60));
+          zet('s', s % 60);
+        } else {
+          $('teller').hidden = true;
+          $('boventitel').hidden = true;
+          const groot = $('vandaagGroot');
+          groot.hidden = false;
+          if (datumNL.format(t) === EIND) {
+            groot.textContent = 'Vandaag!';
+            $('doel').innerHTML = '<em>woensdag 6 januari</em> · eindelijk';
+          } else {
+            groot.textContent = 'Weer samen';
+            $('doel').innerHTML = 'het aftellen is voorbij';
+          }
+        }
+
+        // Klokjes alleen tijdens de reis
+        const iso = datumNL.format(t);
+        $('klokken').hidden = !(iso >= START && iso < EIND);
+        $('klokHier').textContent = tijdHier.format(t);
+        $('klokDaar').textContent = tijdDaar.format(t);
+
+        // Reisbalk
+        const frac = Math.min(1, Math.max(0, (t - START_MS) / (DOEL_MS - START_MS)));
+        $('vulling').style.width = `${frac * 100}%`;
+        $('vliegtuig').style.left = `${frac * 100}%`;
+        $('reisTekst').textContent =
+          frac <= 0
+            ? 'Het aftellen begint dinsdag. Hou je taai.'
+            : frac >= 1
+              ? 'Honderd procent. Eindelijk.'
+              : `${Math.floor(frac * 100)}% van het wachten zit erop`;
+      }
+      tik();
+      setInterval(tik, 1000);
+
+      // ---------- Kaart ----------
+      const envelop = $<HTMLButtonElement>('envelop');
+      const kaart = $('kaart');
+      const kaartTekst = $('kaartTekst');
+      let gekozen = vandaagIdx;
+
+      function toonKaart(i: number, animeer = false) {
+        envelop.hidden = true;
+        kaart.hidden = false;
+        const q = quotes[i];
+        $('kaartDatum').textContent = `Dag ${i + 1} van ${quotes.length} · ${leesbaar(q.datum)}`;
+        kaartTekst.innerHTML = '';
+        const woorden = q.tekst.split(' ');
+        woorden.forEach((w, n) => {
+          const span = document.createElement('span');
+          span.textContent = w + (n < woorden.length - 1 ? ' ' : '');
+          if (animeer && !reduceMotion) {
+            span.className = 'woord';
+            span.style.animationDelay = `${n * 45}ms`;
+          }
+          kaartTekst.appendChild(span);
+        });
+        $('terug').hidden = fase !== 'tijdens' || i === vandaagIdx;
+        kaart.classList.remove('verschijn');
+        void kaart.offsetWidth;
+        kaart.classList.add('verschijn');
+      }
+
+      function toonBericht(datum: string, tekst: string) {
+        envelop.hidden = true;
+        kaart.hidden = false;
+        $('kaartDatum').textContent = datum;
+        kaartTekst.textContent = tekst;
+        $('terug').hidden = true;
+      }
+
+      function toonVandaag() {
+        gekozen = vandaagIdx;
+        if (fase === 'voor') {
+          toonBericht(
+            'Nog even geduld',
+            'Het eerste deurtje gaat open op dinsdag 15 december. Tot die tijd: niet stiekem gluren.',
+          );
+        } else if (fase === 'na') {
+          toonBericht('Na 6 januari', 'Ik ben er weer. Je kunt stoppen met aftellen. (Je mag me nog steeds missen als ik even koffie haal.)');
+        } else if (!geopend.has(vandaagISO)) {
+          kaart.hidden = true;
+          envelop.hidden = false;
+          envelop.classList.remove('opent');
+        } else {
+          toonKaart(vandaagIdx);
+        }
+        updateTegels();
+      }
+
+      envelop.addEventListener('click', () => {
+        if (envelop.classList.contains('opent')) return;
+        envelop.classList.add('opent');
+        markeerGeopend(vandaagISO);
+        const r = envelop.getBoundingClientRect();
+        setTimeout(() => {
+          burst(r.left + r.width / 2, r.top + r.height / 2);
+          toonKaart(vandaagIdx, true);
+          updateTegels();
+        }, reduceMotion ? 0 : 750);
+      });
+
+      $('terug').addEventListener('click', () => {
+        toonVandaag();
+        $('kaart').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // ---------- Tegels ----------
+      const tegels = [...document.querySelectorAll<HTMLButtonElement>('.tegel')];
+
+      function updateTegels() {
+        tegels.forEach((tegel) => {
+          const iso = tegel.dataset.datum!;
+          const i = Number(tegel.dataset.i);
+          const toekomst = iso > vandaagISO;
+          tegel.classList.toggle('dicht', toekomst);
+          tegel.classList.toggle('vandaag', iso === vandaagISO);
+          tegel.classList.toggle('open', !toekomst && (iso !== vandaagISO || geopend.has(iso)));
+          tegel.classList.toggle('gekozen', i === gekozen && !kaart.hidden && fase !== 'voor');
+          tegel.setAttribute(
+            'aria-label',
+            `${leesbaar(iso)}${toekomst ? ', nog op slot' : iso === vandaagISO ? ', vandaag' : ''}`,
+          );
+        });
+      }
+
+      let plaagIdx = Math.floor(Math.random() * plaagjes.length);
+      tegels.forEach((tegel) => {
+        tegel.addEventListener('click', () => {
+          const iso = tegel.dataset.datum!;
+          const i = Number(tegel.dataset.i);
+          if (iso > vandaagISO) {
+            plaagIdx = (plaagIdx + 1) % plaagjes.length;
+            toast(`${plaagjes[plaagIdx]} Dit deurtje gaat open op ${leesbaar(iso)}.`);
+            tegel.classList.remove('schud');
+            void tegel.offsetWidth;
+            tegel.classList.add('schud');
+            return;
+          }
+          if (iso === vandaagISO) {
+            toonVandaag();
+          } else {
+            gekozen = i;
+            toonKaart(i);
+            updateTegels();
+          }
+          document.querySelector('.podium')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      let toastTimer = 0;
+      function toast(tekst: string) {
+        const el = $('toast');
+        el.textContent = tekst;
+        el.classList.add('zichtbaar');
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => el.classList.remove('zichtbaar'), 3200);
+      }
+
+      function burst(x: number, y: number) {
+        if (reduceMotion) return;
+        const tekens = ['♥', '✦', '♥', '·', '♥'];
+        for (let n = 0; n < 22; n++) {
+          const s = document.createElement('span');
+          s.className = 'vonk';
+          s.textContent = tekens[n % tekens.length];
+          const hoek = (Math.PI * 2 * n) / 22 + Math.random() * 0.4;
+          const afstand = 90 + Math.random() * 120;
+          s.style.left = `${x}px`;
+          s.style.top = `${y}px`;
+          s.style.setProperty('--dx', `${Math.cos(hoek) * afstand}px`);
+          s.style.setProperty('--dy', `${Math.sin(hoek) * afstand - 40}px`);
+          s.style.color = n % 3 === 0 ? '#f4c27a' : '#ff8fa3';
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 1300);
+        }
+      }
+
+      toonVandaag();
+
+      // ---------- Hemel ----------
+      const canvas = $<HTMLCanvasElement>('lucht');
+      const ctx = canvas.getContext('2d')!;
+      let B = 0;
+      let H = 0;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      function schaal() {
+        B = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = B * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      schaal();
+      window.addEventListener('resize', schaal);
+
+      const sterren = Array.from({ length: 170 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.3 + 0.2,
+        fase: Math.random() * Math.PI * 2,
+        snelheid: 0.5 + Math.random() * 1.5,
+      }));
+
+      const feest = vandaagIdx >= 0 ? quotes[vandaagIdx].feest : undefined;
+
+      type Deeltje = { x: number; y: number; vx: number; vy: number; leven: number; max: number; r: number; kleur: string };
+      const vlokken = Array.from({ length: feest === 'kerst' ? 110 : 0 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 2.2 + 0.6,
+        v: 0.2 + Math.random() * 0.5,
+        zwaai: Math.random() * Math.PI * 2,
+      }));
+      const hartjes = Array.from({ length: feest === 'weerzien' ? 28 : 0 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 1.2,
+        s: 6 + Math.random() * 12,
+        v: 0.15 + Math.random() * 0.35,
+        zwaai: Math.random() * Math.PI * 2,
+      }));
+      let vuurwerk: Deeltje[] = [];
+      let volgendePijl = 0;
+      let vallendeSter: { x: number; y: number; t: number } | null = null;
+      let volgendeVallende = performance.now() + 4000;
+
+      function hart(x: number, y: number, s: number) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + s * 0.35);
+        ctx.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.35);
+        ctx.bezierCurveTo(x - s * 0.5, y + s * 0.65, x, y + s * 0.85, x, y + s);
+        ctx.bezierCurveTo(x, y + s * 0.85, x + s * 0.5, y + s * 0.65, x + s * 0.5, y + s * 0.35);
+        ctx.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.35);
+        ctx.fill();
+      }
+
+      const kleuren = ['#f4c27a', '#ff8fa3', '#fff3e0', '#b9a8ff', '#8fe3ff'];
+      function knal() {
+        const x = B * (0.15 + Math.random() * 0.7);
+        const y = H * (0.1 + Math.random() * 0.35);
+        const kleur = kleuren[Math.floor(Math.random() * kleuren.length)];
+        for (let n = 0; n < 60; n++) {
+          const hoek = Math.random() * Math.PI * 2;
+          const v = 1 + Math.random() * 3.2;
+          vuurwerk.push({ x, y, vx: Math.cos(hoek) * v, vy: Math.sin(hoek) * v, leven: 0, max: 60 + Math.random() * 40, r: 1.6, kleur });
+        }
+      }
+
+      function teken(tijd: number) {
+        ctx.clearRect(0, 0, B, H);
+        const t = tijd / 1000;
+
+        for (const s of sterren) {
+          const a = reduceMotion ? 0.6 : 0.35 + 0.65 * Math.abs(Math.sin(t * s.snelheid * 0.6 + s.fase));
+          ctx.fillStyle = `rgba(255, 246, 230, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * B, s.y * H, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (reduceMotion) return;
+
+        // Vallende ster
+        if (!vallendeSter && tijd > volgendeVallende) {
+          vallendeSter = { x: Math.random() * B * 0.7 + B * 0.2, y: Math.random() * H * 0.3, t: 0 };
+        }
+        if (vallendeSter) {
+          vallendeSter.t += 1;
+          const p = vallendeSter.t / 45;
+          const x = vallendeSter.x - p * 260;
+          const y = vallendeSter.y + p * 130;
+          const grad = ctx.createLinearGradient(x, y, x + 90, y - 45);
+          grad.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - p)})`);
+          grad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 90, y - 45);
+          ctx.stroke();
+          if (p >= 1) {
+            vallendeSter = null;
+            volgendeVallende = tijd + 7000 + Math.random() * 9000;
+          }
+        }
+
+        // Sneeuw (kerst)
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        for (const v of vlokken) {
+          v.y += v.v / H * 2;
+          v.zwaai += 0.01;
+          if (v.y > 1.02) {
+            v.y = -0.02;
+            v.x = Math.random();
+          }
+          ctx.beginPath();
+          ctx.arc(v.x * B + Math.sin(v.zwaai) * 14, v.y * H, v.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hartjes (weerzien)
+        for (const h of hartjes) {
+          h.y -= h.v / H * 2;
+          h.zwaai += 0.012;
+          if (h.y < -0.05) {
+            h.y = 1.05;
+            h.x = Math.random();
+          }
+          ctx.fillStyle = 'rgba(255, 143, 163, 0.55)';
+          hart(h.x * B + Math.sin(h.zwaai) * 18, h.y * H, h.s);
+        }
+
+        // Vuurwerk (oud & nieuw)
+        if (feest === 'oud' || feest === 'nieuw') {
+          if (tijd > volgendePijl) {
+            knal();
+            volgendePijl = tijd + 900 + Math.random() * 1600;
+          }
+          vuurwerk = vuurwerk.filter((d) => d.leven < d.max);
+          for (const d of vuurwerk) {
+            d.leven++;
+            d.x += d.vx;
+            d.y += d.vy;
+            d.vx *= 0.985;
+            d.vy = d.vy * 0.985 + 0.035;
+            ctx.globalAlpha = 1 - d.leven / d.max;
+            ctx.fillStyle = d.kleur;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(teken);
+      }
+      requestAnimationFrame(teken);
+    </script>
+
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      :root {
+        --nacht: #120d26;
+        --nacht-2: #241640;
+        --pruim: #3a1d4a;
+        --goud: #f4c27a;
+        --roze: #ff8fa3;
+        --room: #f6eee3;
+        --gedempt: #b3a8c9;
+        --papier: #fbf4e9;
+        --inkt: #2c1d33;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        background:
+          radial-gradient(1200px 700px at 85% -10%, rgba(255, 143, 163, 0.18), transparent 60%),
+          radial-gradient(900px 600px at -10% 110%, rgba(244, 194, 122, 0.12), transparent 60%),
+          linear-gradient(170deg, var(--nacht) 0%, var(--nacht-2) 55%, var(--pruim) 100%);
+        background-attachment: fixed;
+        color: var(--room);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      #lucht {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: clamp(2.5rem, 7vw, 5rem) 1.25rem 4rem;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(2.5rem, 6vw, 4rem);
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      /* ---------- Held ---------- */
+      .held {
+        text-align: center;
+      }
+      .boventitel {
+        font-family: 'Caveat', cursive;
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        color: var(--roze);
+        margin: 0 0 0.75rem;
+        transform: rotate(-3deg);
+      }
+      .teller {
+        display: flex;
+        justify-content: center;
+        gap: clamp(0.5rem, 2.5vw, 1.25rem);
+      }
+      .vak {
+        width: clamp(4.4rem, 19vw, 8.5rem);
+        padding: clamp(0.8rem, 2.5vw, 1.4rem) 0 clamp(0.6rem, 2vw, 1rem);
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.12),
+          0 18px 40px -18px rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(6px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+      }
+      .vak:first-child {
+        border-color: rgba(244, 194, 122, 0.45);
+        background: linear-gradient(180deg, rgba(244, 194, 122, 0.18), rgba(244, 194, 122, 0.04));
+      }
+      .getal {
+        font-family: 'Fraunces', serif;
+        font-weight: 300;
+        font-size: clamp(2.4rem, 10vw, 5rem);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+      .vak:first-child .getal {
+        color: var(--goud);
+        font-weight: 600;
+      }
+      .getal.tik {
+        animation: tik 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes tik {
+        from {
+          transform: translateY(-35%);
+          opacity: 0;
+        }
+      }
+      .label {
+        margin-top: 0.4rem;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--gedempt);
+      }
+      .vandaag-groot {
+        font-family: 'Fraunces', serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(4rem, 16vw, 9rem);
+        line-height: 1.1;
+        margin: 0;
+        padding: 0 0.12em 0.08em;
+        background: linear-gradient(90deg, var(--goud), var(--roze), var(--goud));
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: glans 4s linear infinite;
+      }
+      @keyframes glans {
+        to {
+          background-position: 200% center;
+        }
+      }
+      .doel {
+        font-family: 'Fraunces', serif;
+        font-size: clamp(1.15rem, 3vw, 1.5rem);
+        font-weight: 300;
+        margin: 1.25rem 0 0;
+        color: var(--room);
+      }
+      .doel em {
+        color: var(--goud);
+      }
+      .klokken {
+        margin: 1rem auto 0;
+        display: inline-flex;
+        gap: 0.8rem;
+        align-items: baseline;
+        padding: 0.45rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 0.95rem;
+      }
+      .klokken small {
+        color: var(--gedempt);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.68rem;
+        margin-right: 0.2rem;
+      }
+      .klokken b {
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+      }
+      .scheiding {
+        color: var(--roze);
+      }
+
+      /* ---------- Reis ---------- */
+      .reis {
+        max-width: 640px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .reis-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--gedempt);
+        margin-bottom: 0.7rem;
+      }
+      .baan {
+        position: relative;
+        height: 6px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0 14px;
+      }
+      .vulling {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--goud), var(--roze));
+        box-shadow: 0 0 18px rgba(255, 143, 163, 0.5);
+        transition: width 1s linear;
+      }
+      .vliegtuig {
+        position: absolute;
+        top: 50%;
+        width: 26px;
+        height: 26px;
+        fill: var(--room);
+        transform: translate(-50%, -50%) rotate(90deg);
+        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+        transition: left 1s linear;
+      }
+      .eindhart {
+        position: absolute;
+        right: -14px;
+        top: 50%;
+        width: 28px;
+        height: 28px;
+        fill: var(--roze);
+        transform: translateY(-50%);
+        animation: klop 1.6s ease-in-out infinite;
+      }
+      @keyframes klop {
+        0%,
+        100% {
+          transform: translateY(-50%) scale(1);
+        }
+        15% {
+          transform: translateY(-50%) scale(1.18);
+        }
+        30% {
+          transform: translateY(-50%) scale(1);
+        }
+        45% {
+          transform: translateY(-50%) scale(1.12);
+        }
+      }
+      .reis-tekst {
+        text-align: center;
+        margin: 1.1rem 0 0;
+        font-size: 0.9rem;
+        color: var(--gedempt);
+      }
+
+      /* ---------- Podium / kaart ---------- */
+      .podium {
+        display: flex;
+        justify-content: center;
+        min-height: 260px;
+        align-items: center;
+      }
+      .kaart {
+        position: relative;
+        width: 100%;
+        max-width: 620px;
+        padding: clamp(1.8rem, 5vw, 3rem) clamp(1.5rem, 5vw, 3.2rem) clamp(1.6rem, 4vw, 2.4rem);
+        background:
+          radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.7), transparent 50%),
+          linear-gradient(180deg, #fdf8ef, var(--papier));
+        color: var(--inkt);
+        border-radius: 6px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.8) inset,
+          0 30px 60px -20px rgba(0, 0, 0, 0.65),
+          0 0 0 1px rgba(0, 0, 0, 0.04);
+        transform: rotate(-1deg);
+      }
+      .kaart::before {
+        content: '';
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        width: 110px;
+        height: 30px;
+        transform: translateX(-50%) rotate(2deg);
+        background: rgba(255, 143, 163, 0.55);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      .kaart.verschijn {
+        animation: verschijn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes verschijn {
+        from {
+          opacity: 0;
+          transform: translateY(24px) rotate(2deg) scale(0.96);
+        }
+      }
+      .kaart-datum {
+        margin: 0 0 1rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #9a6b7a;
+      }
+      .kaart-tekst {
+        margin: 0;
+        font-family: 'Fraunces', serif;
+        font-style: italic;
+        font-weight: 300;
+        font-size: clamp(1.3rem, 3.6vw, 1.8rem);
+        line-height: 1.45;
+      }
+      .woord {
+        display: inline;
+        opacity: 0;
+        animation: woord 0.5s forwards;
+      }
+      @keyframes woord {
+        from {
+          opacity: 0;
+          filter: blur(4px);
+        }
+        to {
+          opacity: 1;
+          filter: blur(0);
+        }
+      }
+      .kaart-groet {
+        font-family: 'Caveat', cursive;
+        font-size: 2.2rem;
+        color: #d2557a;
+        text-align: right;
+        margin: 0.6rem 0 0;
+        line-height: 1;
+      }
+      .terug {
+        margin-top: 1rem;
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        font-size: 0.9rem;
+        color: #9a6b7a;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* ---------- Envelop ---------- */
+      .envelop {
+        position: relative;
+        width: min(420px, 88vw);
+        aspect-ratio: 16 / 10.5;
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+        animation: zweef 3.2s ease-in-out infinite;
+        perspective: 900px;
+        font: inherit;
+      }
+      @keyframes zweef {
+        50% {
+          transform: translateY(-8px) rotate(-1deg);
+        }
+      }
+      .envelop:focus-visible {
+        outline: 2px solid var(--goud);
+        outline-offset: 10px;
+        border-radius: 8px;
+      }
+      .env-achter,
+      .env-voor,
+      .env-klep,
+      .env-brief {
+        position: absolute;
+        inset: 0;
+        border-radius: 10px;
+      }
+      .env-achter {
+        background: #e7c8b0;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+      }
+      .env-brief {
+        inset: 8% 6% 8% 6%;
+        background: var(--papier);
+        border-radius: 4px;
+        transition: transform 0.6s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .env-voor {
+        background:
+          linear-gradient(to top right, #f1d6c0 49.5%, transparent 50%) left / 50.5% 100% no-repeat,
+          linear-gradient(to top left, #ecceb6 49.5%, transparent 50%) right / 50.5% 100% no-repeat;
+      }
+      .env-voor::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 55%;
+        background: #f3dcc8;
+        clip-path: polygon(0 100%, 50% 0, 100% 100%);
+        border-radius: 0 0 10px 10px;
+      }
+      .env-klep {
+        height: 58%;
+        background: #dcb79c;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        transform-origin: top center;
+        transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+        z-index: 2;
+      }
+      .zegel {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 64px;
+        height: 64px;
+        transform: translate(-50%, -42%);
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ff7d95, #c3304f 70%);
+        box-shadow:
+          0 4px 10px rgba(0, 0, 0, 0.35),
+          inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+        display: grid;
+        place-items: center;
+        z-index: 3;
+        transition:
+          transform 0.4s,
+          opacity 0.4s;
+      }
+      .zegel svg {
+        width: 30px;
+        fill: rgba(255, 255, 255, 0.85);
+      }
+      .env-hint {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2.6rem;
+        font-family: 'Caveat', cursive;
+        font-size: 1.6rem;
+        color: var(--goud);
+      }
+      .envelop.opent {
+        animation: none;
+      }
+      .envelop.opent .zegel {
+        transform: translate(-50%, -42%) scale(1.4);
+        opacity: 0;
+      }
+      .envelop.opent .env-klep {
+        transform: rotateX(180deg);
+        z-index: 0;
+      }
+      .envelop.opent .env-brief {
+        transform: translateY(-45%);
+      }
+      .envelop.opent .env-hint {
+        opacity: 0;
+      }
+
+      .vonk {
+        position: fixed;
+        z-index: 10;
+        pointer-events: none;
+        font-size: 18px;
+        transform: translate(-50%, -50%);
+        animation: vonk 1.2s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+      }
+      @keyframes vonk {
+        to {
+          transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4);
+          opacity: 0;
+        }
+      }
+
+      /* ---------- Kalender ---------- */
+      .kalender h2 {
+        font-family: 'Fraunces', serif;
+        font-weight: 300;
+        font-style: italic;
+        font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+        text-align: center;
+        margin: 0 0 1.5rem;
+      }
+      .raster {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 0.75rem;
+      }
+      .tegel {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1.08;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--room);
+        font: inherit;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.1rem;
+        transition:
+          transform 0.2s,
+          background 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .tegel:hover {
+        transform: translateY(-3px);
+      }
+      .tegel:focus-visible {
+        outline: 2px solid var(--goud);
+        outline-offset: 3px;
+      }
+      .t-weekdag,
+      .t-maand {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--gedempt);
+      }
+      .t-dag {
+        font-family: 'Fraunces', serif;
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1.05;
+      }
+      .t-icoon {
+        position: absolute;
+        top: 6px;
+        right: 9px;
+        font-size: 0.85rem;
+        color: var(--goud);
+      }
+      .feest-weerzien .t-icoon {
+        color: var(--roze);
+      }
+      .t-slot {
+        position: absolute;
+        bottom: 7px;
+        right: 8px;
+        width: 13px;
+        height: 13px;
+        fill: currentColor;
+        opacity: 0;
+      }
+
+      .tegel.dicht {
+        background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0 8px, rgba(255, 255, 255, 0.055) 8px 16px);
+        color: rgba(246, 238, 227, 0.45);
+        border-style: dashed;
+      }
+      .tegel.dicht .t-slot {
+        opacity: 0.55;
+      }
+      .tegel.open {
+        background: linear-gradient(160deg, rgba(255, 143, 163, 0.22), rgba(244, 194, 122, 0.12));
+        border-color: rgba(255, 143, 163, 0.35);
+      }
+      .tegel.vandaag {
+        background: linear-gradient(160deg, var(--goud), #e99a7a);
+        color: var(--inkt);
+        border-color: transparent;
+        box-shadow: 0 0 0 0 rgba(244, 194, 122, 0.6);
+        animation: puls 2s infinite;
+      }
+      .tegel.vandaag .t-weekdag,
+      .tegel.vandaag .t-maand {
+        color: rgba(44, 29, 51, 0.7);
+      }
+      .tegel.vandaag .t-icoon {
+        color: var(--inkt);
+      }
+      @keyframes puls {
+        70% {
+          box-shadow: 0 0 0 14px rgba(244, 194, 122, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(244, 194, 122, 0);
+        }
+      }
+      .tegel.gekozen:not(.vandaag) {
+        border-color: var(--roze);
+        box-shadow: 0 0 0 2px var(--roze);
+      }
+      .tegel.schud {
+        animation: schud 0.45s;
+      }
+      @keyframes schud {
+        20%,
+        60% {
+          transform: translateX(-6px) rotate(-2deg);
+        }
+        40%,
+        80% {
+          transform: translateX(6px) rotate(2deg);
+        }
+      }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 1.5rem;
+        z-index: 20;
+        max-width: min(92vw, 440px);
+        padding: 0.85rem 1.2rem;
+        border-radius: 14px;
+        background: rgba(20, 14, 38, 0.92);
+        border: 1px solid rgba(255, 143, 163, 0.4);
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+        font-size: 0.95rem;
+        text-align: center;
+        transform: translate(-50%, 150%);
+        opacity: 0;
+        transition:
+          transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.35s;
+        pointer-events: none;
+      }
+      .toast.zichtbaar {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+
+      @media (max-width: 480px) {
+        .raster {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0.5rem;
+        }
+        .t-dag {
+          font-size: 1.5rem;
+        }
+        .t-weekdag,
+        .t-maand {
+          font-size: 0.6rem;
+          letter-spacing: 0.08em;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </body>
+</html>
