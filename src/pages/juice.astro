@@ -1,0 +1,627 @@
+---
+// Verborgen pagina: niet gelinkt vanuit de navigatie en niet indexeerbaar.
+// Berichten staan in src/data/juice.ts.
+import { berichten, type JuiceLevel } from '../data/juice';
+
+const TAS_OFFSET = '+11:00'; // AEDT, geldt de hele reis (dec–jan)
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const tasDatum = new Intl.DateTimeFormat('nl-NL', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'Australia/Hobart',
+});
+const tasTijd = new Intl.DateTimeFormat('nl-NL', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Australia/Hobart',
+});
+const nlTijd = new Intl.DateTimeFormat('nl-NL', {
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Amsterdam',
+});
+
+const posts = berichten
+  .filter((b) => import.meta.env.DEV || !b.voorbeeld)
+  .map((b) => {
+    if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(b.wanneer)) {
+      throw new Error(`juice.ts: 'wanneer' moet 'JJJJ-MM-DD UU:MM' zijn, kreeg '${b.wanneer}'`);
+    }
+    const ms = Date.parse(`${b.wanneer.replace(' ', 'T')}:00${TAS_OFFSET}`);
+    const d = new Date(ms);
+    return {
+      ...b,
+      ms,
+      iso: d.toISOString(),
+      dag: b.wanneer.slice(0, 10),
+      dagLabel: tasDatum.format(d),
+      tijdDaar: tasTijd.format(d),
+      tijdHier: nlTijd.format(d).replace('.', ''),
+      level: (b.level ?? 1) as JuiceLevel,
+      alineas: b.tekst.split(/\n\s*\n/).map((a) => a.trim()).filter(Boolean),
+      fotoUrl: b.foto ? `${base}juice/${encodeURI(b.foto)}` : null,
+    };
+  })
+  .sort((a, b) => b.ms - a.ms);
+
+// Groeperen per (Tasmaanse) dag
+const dagen: { dag: string; label: string; posts: typeof posts }[] = [];
+for (const p of posts) {
+  const laatste = dagen[dagen.length - 1];
+  if (laatste && laatste.dag === p.dag) laatste.posts.push(p);
+  else dagen.push({ dag: p.dag, label: p.dagLabel, posts: [p] });
+}
+
+const levelNaam: Record<JuiceLevel, string> = { 1: 'weetje', 2: 'lekker sappig', 3: 'HOT' };
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#ff7a1a" />
+    <title>The Daily Juice</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='12' fill='%23ff7a1a'/%3E%3Cpath d='M16 5c2-3 6-3 8-2-1 3-5 4-8 2z' fill='%233f9d4f'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Caveat:wght@600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main>
+      <header class="kop">
+        <p class="editie">
+          <span>Editie Tasmanië</span>
+          <span aria-hidden="true">•</span>
+          <span>15 dec – 6 jan</span>
+        </p>
+        <h1>
+          <span class="the">The</span>
+          Daily <span class="juice">Juice</span>
+          <svg class="sinaas" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="35" r="24" fill="var(--oranje)"></circle>
+            <circle cx="32" cy="35" r="18" fill="var(--mango)"></circle>
+            <g stroke="var(--oranje)" stroke-width="2.5" stroke-linecap="round">
+              <path d="M32 35V17M32 35l12.7-12.7M32 35h18M32 35l12.7 12.7M32 35v18M32 35 19.3 47.7M32 35H14M32 35 19.3 22.3"></path>
+            </g>
+            <path d="M33 11c3-6 11-7 15-4-2 6-10 8-15 4z" fill="var(--blad)"></path>
+          </svg>
+        </h1>
+        <p class="ondertitel">vers geperst nieuws voor de thuisblijvers</p>
+
+        <div class="klokken" aria-label="Huidige tijd">
+          <span><small>Tasmanië</small> <b id="klokDaar">--:--</b></span>
+          <span><small>Nederland</small> <b id="klokHier">--:--</b></span>
+        </div>
+        <p class="status" id="status"></p>
+      </header>
+
+      {
+        posts.length === 0 ? (
+          <section class="leeg">
+            <svg viewBox="0 0 120 140" aria-hidden="true">
+              <path d="M72 6 84 2l2 6-10 3v18" fill="none" stroke="var(--inkt)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M30 30h60l6 12v88a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V42z" fill="var(--oranje)" stroke="var(--inkt)" stroke-width="4" stroke-linejoin="round" />
+              <path d="M24 42h72" stroke="var(--inkt)" stroke-width="4" />
+              <circle cx="60" cy="88" r="20" fill="var(--mango)" stroke="var(--inkt)" stroke-width="4" />
+              <circle cx="52" cy="84" r="2.5" fill="var(--inkt)" />
+              <circle cx="68" cy="84" r="2.5" fill="var(--inkt)" />
+              <path d="M53 94q7 4 14 0" fill="none" stroke="var(--inkt)" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <h2>Nog niks geperst</h2>
+            <p>De eerste juice komt zodra we aan de andere kant van de wereld zijn. Kom snel terug!</p>
+          </section>
+        ) : (
+          <div class="tijdlijn">
+            {dagen.map((d) => (
+              <section class="dag">
+                <h2 class="dag-kop">{d.label}</h2>
+                {d.posts.map((p) => (
+                  <article class:list={['bericht', `level-${p.level}`]} data-ms={p.ms}>
+                    {p.level === 3 && <span class="sticker">HOT</span>}
+                    <header class="meta">
+                      <time datetime={p.iso}>
+                        <b>{p.tijdDaar}</b>
+                        <span class="hier">bij jullie {p.tijdHier}</span>
+                      </time>
+                      <span class="pakjes" title={`Sappigheid: ${levelNaam[p.level]}`} aria-label={`Sappigheid: ${levelNaam[p.level]}`}>
+                        {[1, 2, 3].map((n) => (
+                          <svg class:list={['pakje', n <= p.level && 'vol']} viewBox="0 0 16 22" aria-hidden="true">
+                            <path d="M10 1h3v4" />
+                            <path d="M3 5h10l1 2v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7z" />
+                          </svg>
+                        ))}
+                      </span>
+                    </header>
+                    {p.titel && <h3>{p.titel}</h3>}
+                    {p.fotoUrl && (
+                      <figure>
+                        <img src={p.fotoUrl} alt={p.titel ?? p.plek ?? 'Foto uit Tasmanië'} loading="lazy" decoding="async" />
+                      </figure>
+                    )}
+                    {p.alineas.map((a) => (
+                      <p>{a}</p>
+                    ))}
+                    <footer class="voet">
+                      {p.plek && <span class="plek">📍 {p.plek}</span>}
+                      <span class="relatief" data-relatief={p.ms} />
+                      {p.voorbeeld && <span class="voorbeeld">alleen in dev</span>}
+                    </footer>
+                  </article>
+                ))}
+              </section>
+            ))}
+          </div>
+        )
+      }
+
+      <footer class="slot">
+        <button class="deel" id="deel" type="button">Deel de juice</button>
+        <p>Ververs de pagina voor de nieuwste juice.</p>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+      const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+      // Testen kan met ?nu=2026-12-20T10:00 (Nederlandse tijd)
+      const test = new URLSearchParams(location.search).get('nu');
+      const geladen = Date.now();
+      const testStart = test ? Date.parse(`${test}:00+01:00`) : NaN;
+      const nu = () => (Number.isNaN(testStart) ? Date.now() : testStart + (Date.now() - geladen));
+
+      const klok = (tz: string) =>
+        new Intl.DateTimeFormat('nl-NL', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit' });
+      const klokDaar = klok('Australia/Hobart');
+      const klokHier = klok('Europe/Amsterdam');
+
+      const VERTREK = Date.UTC(2026, 11, 15, 20, 30); // 15 dec 21:30 NL
+      const THUIS = Date.UTC(2027, 0, 5, 23, 0); // 6 jan
+
+      const rtf = new Intl.RelativeTimeFormat('nl', { numeric: 'auto' });
+      const relatief = (ms: number) => {
+        const sec = Math.round((ms - nu()) / 1000);
+        const abs = Math.abs(sec);
+        if (abs < 60) return 'zojuist';
+        if (abs < 3600) return rtf.format(Math.round(sec / 60), 'minute');
+        if (abs < 86400) return rtf.format(Math.round(sec / 3600), 'hour');
+        return rtf.format(Math.round(sec / 86400), 'day');
+      };
+
+      const posts = [...document.querySelectorAll<HTMLElement>('.bericht')];
+
+      const statusTekst = () => {
+        const t = nu();
+        if (t < VERTREK) {
+          const dagen = Math.ceil((VERTREK - t) / 86400000);
+          return dagen <= 1 ? 'We vertrekken vandaag! De pers staat klaar.' : `Nog ${dagen} dagen tot vertrek.`;
+        }
+        if (t > THUIS) return 'We zijn weer thuis. Dit was de juice!';
+        if (posts.length === 0) return 'Onderweg… de eerste juice komt eraan.';
+        return `${posts.length} ${posts.length === 1 ? 'portie' : 'porties'} juice tot nu toe. Laatste: ${relatief(Number(posts[0].dataset.ms))}.`;
+      };
+
+      const tik = () => {
+        const t = nu();
+        $('klokDaar').textContent = klokDaar.format(t).replace('.', '');
+        $('klokHier').textContent = klokHier.format(t).replace('.', '');
+        $('status').textContent = statusTekst();
+        document.querySelectorAll<HTMLElement>('[data-relatief]').forEach((el) => {
+          el.textContent = relatief(Number(el.dataset.relatief));
+        });
+      };
+      tik();
+      setInterval(tik, 30000);
+
+      // "Nieuw" sinds je vorige bezoek
+      const KEY = 'juice-gezien';
+      const vorige = Number(localStorage.getItem(KEY) ?? 0);
+      if (vorige) {
+        posts.forEach((p) => {
+          if (Number(p.dataset.ms) > vorige) p.classList.add('nieuw');
+        });
+      }
+      const nieuwste = posts.length ? Number(posts[0].dataset.ms) : 0;
+      if (nieuwste) localStorage.setItem(KEY, String(Math.max(nieuwste, vorige)));
+
+      // Delen
+      const toast = (tekst: string) => {
+        const el = $('toast');
+        el.textContent = tekst;
+        el.classList.add('zichtbaar');
+        setTimeout(() => el.classList.remove('zichtbaar'), 2200);
+      };
+      $('deel').addEventListener('click', async () => {
+        const url = location.href.split('?')[0];
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: 'The Daily Juice', text: 'Vers geperst nieuws uit Tasmanië 🍊', url });
+          } else {
+            await navigator.clipboard.writeText(url);
+            toast('Link gekopieerd!');
+          }
+        } catch {
+          /* gebruiker annuleerde */
+        }
+      });
+    </script>
+
+    <style is:global>
+      :root {
+        --room: #fff6ea;
+        --papier: #fffdf9;
+        --inkt: #2a1a12;
+        --zacht: #7a6255;
+        --oranje: #ff7a1a;
+        --mango: #ffb31a;
+        --bes: #e2346b;
+        --blad: #3f9d4f;
+        --lijn: #f0dcc6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--room);
+      }
+      body {
+        margin: 0;
+        color: var(--inkt);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+        background:
+          radial-gradient(circle at 10% -10%, #ffd9a8 0, transparent 40%),
+          radial-gradient(circle at 110% 10%, #ffc6d6 0, transparent 35%),
+          var(--room);
+        min-height: 100vh;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 28px 18px 60px;
+      }
+    </style>
+
+    <style>
+      /* ---------- Kop ---------- */
+      .kop {
+        text-align: center;
+        padding-bottom: 22px;
+        border-bottom: 3px double var(--inkt);
+        margin-bottom: 28px;
+      }
+      .editie {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 0 0 6px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--zacht);
+      }
+      h1 {
+        position: relative;
+        display: inline-block;
+        margin: 0;
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-weight: 800;
+        font-size: clamp(44px, 12vw, 76px);
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+      }
+      .the {
+        display: block;
+        font-family: 'Caveat', cursive;
+        font-weight: 600;
+        font-size: 0.42em;
+        letter-spacing: 0;
+        color: var(--bes);
+        transform: rotate(-4deg);
+        margin-bottom: -0.1em;
+      }
+      .juice {
+        color: var(--oranje);
+      }
+      .sinaas {
+        position: absolute;
+        width: 0.62em;
+        right: -0.5em;
+        top: -0.05em;
+        transform: rotate(14deg);
+        animation: wiebel 4s ease-in-out infinite;
+      }
+      @keyframes wiebel {
+        50% {
+          transform: rotate(-6deg) translateY(-3px);
+        }
+      }
+      .ondertitel {
+        margin: 10px 0 18px;
+        font-family: 'Caveat', cursive;
+        font-size: 24px;
+        color: var(--zacht);
+      }
+      .klokken {
+        display: inline-flex;
+        gap: 6px;
+        padding: 6px;
+        background: var(--papier);
+        border: 2px solid var(--inkt);
+        border-radius: 999px;
+        box-shadow: 3px 3px 0 var(--inkt);
+      }
+      .klokken span {
+        padding: 4px 14px;
+        border-radius: 999px;
+      }
+      .klokken span:first-child {
+        background: var(--mango);
+      }
+      .klokken small {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .klokken small,
+      .klokken b {
+        display: block;
+        white-space: nowrap;
+      }
+      .klokken b {
+        font-variant-numeric: tabular-nums;
+      }
+      .status {
+        margin: 14px 0 0;
+        font-size: 15px;
+        color: var(--zacht);
+        min-height: 1.5em;
+      }
+
+      /* ---------- Tijdlijn ---------- */
+      .dag + .dag {
+        margin-top: 34px;
+      }
+      .dag-kop {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        margin: 0 -18px 14px;
+        padding: 8px 18px;
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: color-mix(in srgb, var(--room) 88%, transparent);
+        backdrop-filter: blur(6px);
+      }
+      .bericht {
+        position: relative;
+        background: var(--papier);
+        border: 2px solid var(--inkt);
+        border-radius: 18px;
+        padding: 16px 18px 14px;
+        box-shadow: 4px 4px 0 var(--inkt);
+        animation: binnen 0.5s ease both;
+      }
+      .bericht + .bericht {
+        margin-top: 18px;
+      }
+      @keyframes binnen {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+      .level-2 {
+        box-shadow: 4px 4px 0 var(--mango);
+      }
+      .level-3 {
+        box-shadow: 5px 5px 0 var(--oranje);
+        background: linear-gradient(160deg, #fff3e3, var(--papier) 55%);
+      }
+      .sticker {
+        position: absolute;
+        top: -14px;
+        right: 84px;
+        padding: 4px 12px;
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        color: #fff;
+        background: var(--bes);
+        border: 2px solid var(--inkt);
+        border-radius: 999px;
+        transform: rotate(6deg);
+      }
+      .bericht.nieuw::before {
+        content: 'nieuw';
+        position: absolute;
+        top: -12px;
+        left: 16px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--inkt);
+        background: var(--mango);
+        border: 2px solid var(--inkt);
+        border-radius: 999px;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      time {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      time b {
+        font-size: 18px;
+      }
+      .hier {
+        font-size: 13px;
+        color: var(--zacht);
+      }
+      .pakjes {
+        display: inline-flex;
+        gap: 3px;
+      }
+      .pakje {
+        width: 14px;
+        height: 19px;
+        fill: none;
+        stroke: var(--lijn);
+        stroke-width: 1.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .pakje.vol {
+        stroke: var(--inkt);
+      }
+      .pakje.vol path:last-child {
+        fill: var(--oranje);
+      }
+      h3 {
+        margin: 2px 0 8px;
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      .bericht p {
+        margin: 0 0 10px;
+      }
+      figure {
+        margin: 6px -6px 12px;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 2px solid var(--inkt);
+      }
+      .voet {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--lijn);
+        font-size: 13px;
+        color: var(--zacht);
+      }
+      .plek {
+        font-weight: 700;
+        color: var(--inkt);
+      }
+      .relatief {
+        margin-left: auto;
+      }
+      .voorbeeld {
+        padding: 1px 8px;
+        border-radius: 6px;
+        background: #e8f4ea;
+        color: var(--blad);
+        font-weight: 700;
+      }
+
+      /* ---------- Leeg ---------- */
+      .leeg {
+        text-align: center;
+        padding: 20px 10px 10px;
+      }
+      .leeg svg {
+        width: 110px;
+        animation: wiebel 3s ease-in-out infinite;
+      }
+      .leeg h2 {
+        margin: 12px 0 4px;
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+      }
+      .leeg p {
+        margin: 0 auto;
+        max-width: 34ch;
+        color: var(--zacht);
+      }
+
+      /* ---------- Slot ---------- */
+      .slot {
+        margin-top: 44px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--zacht);
+      }
+      .deel {
+        font: inherit;
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--inkt);
+        background: var(--mango);
+        border: 2px solid var(--inkt);
+        border-radius: 999px;
+        padding: 10px 22px;
+        box-shadow: 3px 3px 0 var(--inkt);
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s;
+      }
+      .deel:active {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 var(--inkt);
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translate(-50%, 20px);
+        padding: 10px 18px;
+        background: var(--inkt);
+        color: #fff;
+        border-radius: 999px;
+        font-size: 14px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s;
+      }
+      .toast.zichtbaar {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sinaas,
+        .leeg svg,
+        .bericht {
+          animation: none;
+        }
+      }
+    </style>
+  </body>
+</html>
