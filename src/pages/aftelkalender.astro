@@ -102,8 +102,10 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
         <article class="kaart" id="kaart" hidden>
           <p class="kaart-datum" id="kaartDatum"></p>
           <blockquote class="kaart-tekst" id="kaartTekst"></blockquote>
-          <p id="bijschrift" hidden></p>
-          <img id="dagfoto" alt="Vakantiefoto" hidden />
+          <figure class="polaroid" id="polaroid" hidden>
+            <img id="dagfoto" alt="Vakantiefoto" decoding="async" hidden />
+            <figcaption id="bijschrift" hidden></figcaption>
+          </figure>
           <p class="kaart-groet">x</p>
           <button class="terug" id="terug" type="button" hidden>← terug naar vandaag</button>
         </article>
@@ -265,25 +267,46 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
       const envelop = $<HTMLButtonElement>('envelop');
       const kaart = $('kaart');
       const kaartTekst = $('kaartTekst');
-      const fotos = import.meta.glob<string>('../assets/aftelkalender/*.jpg', {
-        query: '?inline',
+      // Foto's heten naar hun dag (2026-12-28.jpg). '?url' laadt alleen de foto van de
+      // geopende dag, in plaats van alle foto's mee te sturen in de pagina.
+      const fotos = import.meta.glob<string>('../assets/aftelkalender/*.{jpg,jpeg,png,webp,JPG,JPEG}', {
+        query: '?url',
         import: 'default',
         eager: true,
       });
+      const fotoVoor = (datum: string) =>
+        Object.entries(fotos).find(([pad]) => pad.split('/').pop()!.split('.')[0] === datum)?.[1];
+      const polaroid = $('polaroid');
       const dagfoto = $<HTMLImageElement>('dagfoto');
       const bijschrift = $('bijschrift');
+      dagfoto.addEventListener('error', () => {
+        dagfoto.hidden = true;
+        polaroid.classList.add('alleen-tekst');
+        polaroid.hidden = bijschrift.hidden;
+      });
       let gekozen = vandaagIdx;
+
+      function toonFoto(q: DagQuote, vertraging: number) {
+        const foto = fotoVoor(q.datum);
+        bijschrift.textContent = q.bijschrift ?? '';
+        bijschrift.hidden = !q.bijschrift;
+        dagfoto.hidden = !foto;
+        if (foto) dagfoto.src = foto;
+        else dagfoto.removeAttribute('src');
+        polaroid.hidden = !foto && !q.bijschrift;
+        polaroid.classList.toggle('alleen-tekst', !foto);
+        polaroid.classList.remove('in');
+        if (vertraging && !reduceMotion) {
+          polaroid.style.animationDelay = `${vertraging}ms`;
+          void polaroid.offsetWidth;
+          polaroid.classList.add('in');
+        }
+      }
 
       function toonKaart(i: number, animeer = false) {
         envelop.hidden = true;
         kaart.hidden = false;
         const q = quotes[i];
-        bijschrift.textContent = q.bijschrift ?? '';
-        bijschrift.hidden = !q.bijschrift;
-        const foto = fotos[`../assets/aftelkalender/${q.datum}.jpg`];
-        dagfoto.hidden = !foto;
-        if (foto) dagfoto.src = foto;
-        else dagfoto.removeAttribute('src');
         $('kaartDatum').textContent = `Dag ${i + 1} van ${quotes.length} · ${leesbaar(q.datum)}`;
         kaartTekst.innerHTML = '';
         const woorden = q.tekst.split(' ');
@@ -296,6 +319,7 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
           }
           kaartTekst.appendChild(span);
         });
+        toonFoto(q, animeer ? woorden.length * 45 + 300 : 0);
         $('terug').hidden = fase !== 'tijdens' || i === vandaagIdx;
         kaart.classList.remove('verschijn');
         void kaart.offsetWidth;
@@ -307,7 +331,7 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
         kaart.hidden = false;
         $('kaartDatum').textContent = datum;
         kaartTekst.textContent = tekst;
-        bijschrift.hidden = dagfoto.hidden = true;
+        polaroid.hidden = true;
         $('terug').hidden = true;
       }
 
@@ -897,10 +921,50 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
           filter: blur(0);
         }
       }
+      .polaroid {
+        margin: 1.6rem auto 0.4rem;
+        width: min(100%, 420px);
+        padding: 10px 10px 0;
+        background: #fff;
+        box-shadow:
+          0 14px 30px -12px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(0, 0, 0, 0.05);
+        transform: rotate(1.8deg);
+      }
+      .polaroid[hidden],
+      .polaroid [hidden] {
+        display: none;
+      }
+      .polaroid.alleen-tekst {
+        background: none;
+        box-shadow: none;
+        padding: 0;
+        transform: none;
+      }
       #dagfoto {
+        display: block;
         width: 100%;
         height: auto;
-        border-radius: 12px;
+        max-height: 65vh;
+        object-fit: cover;
+        background: #eee5d8;
+      }
+      #bijschrift {
+        font-family: 'Caveat', cursive;
+        font-size: 1.55rem;
+        line-height: 1.15;
+        color: var(--inkt);
+        text-align: center;
+        padding: 0.55rem 0.3rem 0.75rem;
+      }
+      .polaroid.in {
+        animation: polaroid-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      }
+      @keyframes polaroid-in {
+        from {
+          opacity: 0;
+          transform: translateY(18px) rotate(-4deg) scale(0.94);
+        }
       }
       .kaart-groet {
         font-family: 'Caveat', cursive;
