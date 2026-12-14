@@ -102,6 +102,8 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
         <article class="kaart" id="kaart" hidden>
           <p class="kaart-datum" id="kaartDatum"></p>
           <blockquote class="kaart-tekst" id="kaartTekst"></blockquote>
+          <p id="bijschrift" hidden></p>
+          <img id="dagfoto" alt="Vakantiefoto" hidden />
           <p class="kaart-groet">x</p>
           <button class="terug" id="terug" type="button" hidden>← terug naar vandaag</button>
         </article>
@@ -142,6 +144,7 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
       interface DagQuote {
         datum: string;
         tekst: string;
+        bijschrift?: string;
         feest?: Feest;
       }
 
@@ -262,12 +265,25 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
       const envelop = $<HTMLButtonElement>('envelop');
       const kaart = $('kaart');
       const kaartTekst = $('kaartTekst');
+      const fotos = import.meta.glob<string>('../assets/aftelkalender/*.jpg', {
+        query: '?inline',
+        import: 'default',
+        eager: true,
+      });
+      const dagfoto = $<HTMLImageElement>('dagfoto');
+      const bijschrift = $('bijschrift');
       let gekozen = vandaagIdx;
 
       function toonKaart(i: number, animeer = false) {
         envelop.hidden = true;
         kaart.hidden = false;
         const q = quotes[i];
+        bijschrift.textContent = q.bijschrift ?? '';
+        bijschrift.hidden = !q.bijschrift;
+        const foto = fotos[`../assets/aftelkalender/${q.datum}.jpg`];
+        dagfoto.hidden = !foto;
+        if (foto) dagfoto.src = foto;
+        else dagfoto.removeAttribute('src');
         $('kaartDatum').textContent = `Dag ${i + 1} van ${quotes.length} · ${leesbaar(q.datum)}`;
         kaartTekst.innerHTML = '';
         const woorden = q.tekst.split(' ');
@@ -291,6 +307,7 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
         kaart.hidden = false;
         $('kaartDatum').textContent = datum;
         kaartTekst.textContent = tekst;
+        bijschrift.hidden = dagfoto.hidden = true;
         $('terug').hidden = true;
       }
 
@@ -879,6 +896,11 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
           opacity: 1;
           filter: blur(0);
         }
+      }
+      #dagfoto {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
       }
       .kaart-groet {
         font-family: 'Caveat', cursive;

@@ -6,6 +6,7 @@ export type Feest = 'kerst' | 'oud' | 'nieuw' | 'weerzien';
 export interface DagQuote {
   datum: string; // YYYY-MM-DD (Nederlandse tijd)
   tekst: string;
+  bijschrift?: string;
   feest?: Feest;
 }
 
@@ -15,6 +16,8 @@ export const EIND = '2027-01-06';
 export const quotes: DagQuote[] = [
   {
     datum: '2026-12-15',
+    bijschrift:
+      'Surprise! Misschien verras ik je op sommige dagen ook nog wel met een foto die ik tijdens de vakantie heb gemaakt. En dit is de primeur en meteen een testje of het werkt 🥳',
     tekst:
       "Dag één. Jouw collega's zien je vandaag gewoon. Ik hoop dat ze beseffen wat voor geluk ze hebben. Ik ga 23 uur rawdoggend naar een schermpje staren met maar één gedachte. Welke zeg ik lekker niet.",
   },
