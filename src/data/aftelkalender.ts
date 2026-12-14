@@ -16,7 +16,7 @@ export const quotes: DagQuote[] = [
   {
     datum: '2026-12-15',
     tekst:
-      'Dag één. Ik zit nog niet eens in het vliegtuig en jij bent al aan het aftellen. Ik zeg niks. (Ik zeg alles.)',
+      "Dag één. Jouw collega's zien je vandaag gewoon. Ik hoop dat ze beseffen wat voor geluk ze hebben. Ik ga 23 uur rawdoggend naar een schermpje staren met maar één gedachte. Welke zeg ik lekker niet.",
   },
   {
     datum: '2026-12-16',
