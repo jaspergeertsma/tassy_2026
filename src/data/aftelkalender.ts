@@ -23,6 +23,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-16',
+    bijschrift:
+      'Zooo lang in de wachtrijen dat ik er scheel van kijk 👀😜 Maar de kudde is er door! Fijne dag vandaag! 🥰❤️😘',
     tekst:
       'Ik hang nu ergens boven de wolken, tussen twee tijdzones in. Precies op de plek waar ik jou het slechtst kan bereiken en het meest aan je denk.',
   },
