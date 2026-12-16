@@ -37,6 +37,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-18',
+    bijschrift:
+      'Ho Ho Ho! 🎅 Selfie met de kerstman bij 24 graden ☀️ en jij gaat bijna naar de sneeuw! Dinsdag zelfs een zonnige dag in Saalbach zag ik?! ❤️🥳',
     tekst:
       'Vrijdagochtend, padeltraining. Vandaag mag je ongestraft elke bal keihard in het net smashen en er net zo hard achteraan vloeken. Ik ben er toch niet. Het afleren begint weer als ik terug ben. Geniet ervan: dit is de enige vrijdag waarop je gegarandeerd ongeslagen blijft.',
   },
