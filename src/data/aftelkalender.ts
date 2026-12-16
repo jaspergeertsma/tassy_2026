@@ -30,6 +30,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-17',
+    bijschrift:
+      'Check deze beauty! Zo zie ik er over 10 jaar uit als ik bij m’n koekjesdieet en matige sportprestaties blijf 🫣😂',
     tekst:
       'Geland. Ik loop hier tien uur op je voor, dus ik heb jouw dag al gezien: hij wordt best prima. Iets minder leuk dan mét mij, maar best prima.',
   },
