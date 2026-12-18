@@ -45,7 +45,7 @@ export const quotes: DagQuote[] = [
   {
     datum: '2026-12-19',
     bijschrift:
-      'Goeiemorgen allerliefste 🥰 Vandaag een strandwandeling gemaakt langs wat mooie baaitjes 🤩 Fijne dag vandaag! Klaar voor vertrek? 🏂🌨️',
+      'Hi allerliefste 🥰 Als je dit leest heb ik bij 25 graden ☀️een strandwandelingetje gemaakt en ben jij onderweg naar de sneeuw ❄️ 🏂 Ik wens je een hele goede reis en een fijne vakantie!❤️😘 doe een dansje voor de cam dan kijk ik! ❤️🥰',
     tekst:
       'Zaterdag, eerste dag op de piste. Jij in je geliefde Saalbach, ik aan de andere kant van de wereld. Jij in de sneeuw, ik in de zon. Precies tegenovergesteld, en toch missen we hetzelfde. Ik mis je, gewoon.',
   },
