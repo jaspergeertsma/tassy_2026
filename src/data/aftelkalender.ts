@@ -52,7 +52,7 @@ export const quotes: DagQuote[] = [
   {
     datum: '2026-12-20',
     tekst:
-      'Vandaag een Tasmaanse duivel gezien. Klein, enorme mond, en als er iets tegenzit krijst hij zo hard dat het halve bos meeluistert. Ik moest meteen aan jou denken. Bij de après-ski dan.',
+      'Vandaag een Tasmaanse duivel gezien. Klein maar een enorme mond en als er iets tegenzit krijst hij zo hysterisch dat het halve bos mee moet luisteren. Ik moest meteen aan jou denken. Dont ask why 🫣😂 Bij de après-ski ofzo.🤣',
   },
   {
     datum: '2026-12-21',
