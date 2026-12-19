@@ -51,6 +51,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-20',
+    bijschrift:
+      'Ik heb vandaag kangoeroes eten gegeven en hier is het bewijs 😁 En daarna net iets te pittig gegeten bij de Indiër.. het risico van iets willen nemen wat je niet kent 😩🥵 Pluk ik op wc morgen waarschijnlijk de vruchten van! 😭😂 Fijne smakelijke update 🫣 heb je genoten van je eerste afdalingen vandaag? 🥳🎿',
     tekst:
       'Vandaag een Tasmaanse duivel gezien. Klein maar een enorme mond en als er iets tegenzit krijst hij zo hysterisch dat het halve bos mee moet luisteren. Ik moest meteen aan jou denken. Dont ask why 🫣😂 Bij de après-ski ofzo.🤣',
   },
