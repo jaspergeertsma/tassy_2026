@@ -11,8 +11,8 @@ const keuzes = [
 
 <section id="toegang" aria-labelledby="titel">
   <div class="paneel">
-    <h1 id="titel">Onze geheime code</h1>
-    <p>Kies twee emoji’s in de juiste volgorde.</p>
+    <h1 id="titel">Hallooooo 👋</h1>
+    <p>Kies de twee juiste emoji’s. De volgorde maakt niet uit.</p>
     <div class="invoer" aria-hidden="true"><span>·</span><span>·</span></div>
     <div class="keuzes">
       {keuzes.map(([emoji, naam]) => (
@@ -46,7 +46,7 @@ const keuzes = [
       bezig = true;
       vakken[1].textContent = '●';
       try {
-        const invoer = new TextEncoder().encode(eerste + emoji);
+        const invoer = new TextEncoder().encode([eerste, emoji].sort().join(''));
         const bytes = await crypto.subtle.digest('SHA-256', invoer);
         const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
         if (hash === 'a04f4b98c5c2d2ed34dae6684ae28bcb0226e66c035c99aa550c51b3a1d70c1c') {
