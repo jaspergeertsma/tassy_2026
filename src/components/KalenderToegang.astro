@@ -32,6 +32,39 @@ const keuzes = [
   let eerste = '';
   let bezig = false;
 
+  const rusttijd = 120_000;
+  let sluitOm = 0;
+  let timer: number;
+
+  function controleerSlot() {
+    if (kalender.hidden) return;
+    clearTimeout(timer);
+    const resterend = sluitOm - Date.now();
+    if (resterend > 0) {
+      timer = window.setTimeout(controleerSlot, resterend);
+      return;
+    }
+    kalender.hidden = true;
+    toegang.hidden = false;
+    status.textContent = 'Na twee minuten rust is de kalender weer op slot.';
+    toegang.querySelector('button')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function activiteit() {
+    if (kalender.hidden || document.hidden) return;
+    if (Date.now() >= sluitOm) return controleerSlot();
+    sluitOm = Date.now() + rusttijd;
+  }
+
+  for (const actie of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove', 'click']) {
+    window.addEventListener(actie, activiteit, { capture: true, passive: true });
+  }
+  // Mobiele browsers kunnen timers pauzeren zolang de pagina op de achtergrond staat.
+  document.addEventListener('visibilitychange', controleerSlot);
+  window.addEventListener('pageshow', controleerSlot);
+  window.addEventListener('focus', controleerSlot);
+
   for (const knop of toegang.querySelectorAll<HTMLButtonElement>('[data-emoji]')) {
     knop.addEventListener('click', async () => {
       if (bezig) return;
@@ -52,6 +85,8 @@ const keuzes = [
         if (hash === 'a04f4b98c5c2d2ed34dae6684ae28bcb0226e66c035c99aa550c51b3a1d70c1c') {
           toegang.hidden = true;
           kalender.hidden = false;
+          sluitOm = Date.now() + rusttijd;
+          controleerSlot();
           kalender.dispatchEvent(new Event('ontgrendeld'));
           kalender.focus({ preventScroll: true });
           window.scrollTo(0, 0);
