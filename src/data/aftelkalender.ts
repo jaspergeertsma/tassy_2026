@@ -58,6 +58,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-21',
+    bijschrift:
+      'Hoppa! Deze twee hebben een wandeling gemaakt naar watervallen en onderweg konden we dippen in het water 💦 🥳 Hup, stiekem in onze onderbroekies gaan met die banaan 🫣🙂',
     tekst:
       'Maandag. Kleine vraag: hoe vaak heb je al op je billen gezeten? Eerlijk zijn. Ik zie het straks toch aan de blauwe plekken. En aan hoe je gaat zitten.',
   },
