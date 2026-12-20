@@ -1,9 +1,10 @@
 ---
+import KalenderToegang from '../components/KalenderToegang.astro';
 // Verborgen pagina: niet gelinkt vanuit de navigatie en niet indexeerbaar.
 // Alleen bereikbaar voor wie de exacte URL kent.
 import { quotes, plaagjes } from '../data/aftelkalender';
 
-// Teksten gaan versleuteld (base64) mee, zodat je niet via 'bron bekijken' vooruit kunt lezen.
+// Teksten gaan gecodeerd (base64) mee, zodat je niet via 'bron bekijken' vooruit kunt lezen.
 const payload = Buffer.from(JSON.stringify({ quotes, plaagjes }), 'utf8').toString('base64');
 
 const dagFmt = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', timeZone: 'UTC' });
@@ -47,7 +48,8 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
   <body>
     <canvas id="lucht" aria-hidden="true"></canvas>
 
-    <main data-q={payload}>
+    <KalenderToegang />
+    <main hidden tabindex="-1" data-q={payload}>
       <!-- Aftellen -->
       <header class="held">
         <p class="boventitel" id="boventitel">Nog maar</p>
@@ -442,7 +444,8 @@ const icoon: Record<string, string> = { kerst: '★', oud: '✦', nieuw: '✦', 
         }
       }
 
-      toonVandaag();
+      if (main.hidden) main.addEventListener('ontgrendeld', toonVandaag, { once: true });
+      else toonVandaag();
 
       // ---------- Hemel ----------
       const canvas = $<HTMLCanvasElement>('lucht');

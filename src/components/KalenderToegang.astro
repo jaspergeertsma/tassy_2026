@@ -1,0 +1,106 @@
+---
+const keuzes = [
+  ['🐨', 'Koala'], ['🎾', 'Tennis'], ['🐧', 'Pinguïn'], ['🏄', 'Surfen'],
+  ['🚴', 'Fietsen'], ['🦊', 'Vos'], ['🏂', 'Snowboarden'], ['🐬', 'Dolfijn'],
+  ['🐢', 'Schildpad'], ['⛷️', 'Skiën'], ['🐻', 'Beer'], ['🏊', 'Zwemmen'],
+  ['🧗', 'Klimmen'], ['🦘', 'Kangoeroe'], ['⚽', 'Voetbal'], ['🦉', 'Uil'],
+  ['🐳', 'Walvis'], ['🚣', 'Roeien'], ['🐼', 'Panda'], ['🏌️', 'Golf'],
+  ['🏃', 'Hardlopen'], ['🦁', 'Leeuw'], ['🏓', 'Tafeltennis'], ['🐙', 'Octopus'],
+];
+---
+
+<section id="toegang" aria-labelledby="titel">
+  <div class="paneel">
+    <h1 id="titel">Onze geheime code</h1>
+    <p>Kies twee emoji’s in de juiste volgorde.</p>
+    <div class="invoer" aria-hidden="true"><span>·</span><span>·</span></div>
+    <div class="keuzes">
+      {keuzes.map(([emoji, naam]) => (
+        <button type="button" aria-label={naam} data-emoji={emoji}>{emoji}</button>
+      ))}
+    </div>
+    <p role="status"></p>
+    <noscript>Zet JavaScript aan om de kalender te openen.</noscript>
+  </div>
+</section>
+
+<script>
+  const toegang = document.querySelector<HTMLElement>('#toegang')!;
+  const status = toegang.querySelector('[role="status"]')!;
+  const vakken = toegang.querySelectorAll('.invoer span');
+  const kalender = document.querySelector('main')!;
+  let eerste = '';
+  let bezig = false;
+
+  for (const knop of toegang.querySelectorAll<HTMLButtonElement>('[data-emoji]')) {
+    knop.addEventListener('click', async () => {
+      if (bezig) return;
+      const emoji = knop.dataset.emoji!;
+      if (!eerste) {
+        eerste = emoji;
+        vakken[0].textContent = '●';
+        status.textContent = 'Nog één emoji…';
+        return;
+      }
+
+      bezig = true;
+      vakken[1].textContent = '●';
+      try {
+        const invoer = new TextEncoder().encode(eerste + emoji);
+        const bytes = await crypto.subtle.digest('SHA-256', invoer);
+        const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+        if (hash === 'a04f4b98c5c2d2ed34dae6684ae28bcb0226e66c035c99aa550c51b3a1d70c1c') {
+          toegang.hidden = true;
+          kalender.hidden = false;
+          kalender.dispatchEvent(new Event('ontgrendeld'));
+          kalender.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+        } else {
+          status.textContent = 'Die code klopt niet. Probeer het nog eens.';
+        }
+      } catch {
+        status.textContent = 'Open de kalender via HTTPS en probeer opnieuw.';
+      } finally {
+        eerste = '';
+        vakken.forEach(vak => vak.textContent = '·');
+        bezig = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  #toegang {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 1rem;
+    text-align: center;
+  }
+  .paneel { width: min(100%, 22rem); }
+  h1 { font: 600 clamp(1.6rem, 7vw, 2.2rem) 'Fraunces', serif; margin: 0; }
+  p { font-size: .95rem; color: var(--gedempt); margin: .6rem 0; }
+  .invoer { display: flex; justify-content: center; gap: .75rem; margin: 1rem auto; }
+  .invoer span {
+    width: 2.5rem;
+    line-height: 2.25rem;
+    border-bottom: 2px solid var(--goud);
+    color: var(--goud);
+    font-size: 1.25rem;
+  }
+  .keuzes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  button {
+    font-size: clamp(1.5rem, 4svh, 2rem);
+    height: clamp(46px, 7.5svh, 68px);
+    cursor: pointer;
+    background: #ffffff0d;
+    border: 1px solid #ffffff29;
+    border-radius: 1rem;
+    touch-action: manipulation;
+  }
+  button:active { background: var(--pruim); }
+  button:focus-visible { outline: 2px solid var(--goud); }
+  [role="status"] { min-height: 1.5em; color: var(--roze); }
+</style>
