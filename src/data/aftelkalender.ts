@@ -65,6 +65,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-22',
+    bijschrift:
+      'Vandaag een hele lange dag in touw geweest! Mooiste plekje met een bijzondere naam: Suïcide beach 😵‍💫 Spelen in de golven 🌊',
     tekst:
       'Hier is het zomer en de dagen duren eindeloos. Jij staat tussen de sneeuw en de bergen. Allebei op een prachtige plek, en toch zou ik het zo inruilen voor één grijze dinsdag naast jou.',
   },
