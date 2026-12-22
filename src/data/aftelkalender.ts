@@ -72,6 +72,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-23',
+    bijschrift:
+      'Vandaag gewandeld naar Wineglass Bay 🍷Eigenlijk te warm maar gelukkig in de schaduw en niet al te zwaar en lang.. Weer een dag voorbij en dichter bij de 6e 🫰',
     tekst:
       'Jij zit nu vast in een gondel met zes vreemden in skipak, allemaal net te dichtbij. Ik zit in de auto, ingeklemd tussen mijn koffers. We hebben allebei het verkeerde gezelschap.',
   },
