@@ -79,6 +79,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-24',
+    bijschrift:
+      'Vandaag is de hele kudde met veel commotie 2 uur zuidelijker verplaatst 🚐 Een hele operatie (😵‍💫) en vanmiddag geen plannen dus de reisleider (in grijze trui) neemt het er even van 😴',
     feest: 'kerst',
     tekst:
       'Kerstavond. Bij jou sneeuw, berghutten en waarschijnlijk één glühwein te veel. Bij mij 25 graden. Klinkt allebei goed, maar het voelt niet helemaal compleet. Steek een kaarsje aan en doe alsof ik naast je zit. Ik doe hetzelfde, maar dan met zonnebrand.',
