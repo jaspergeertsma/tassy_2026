@@ -87,6 +87,7 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-25',
+    bijschrift: 'Ik wens je een hele fijne kerst in de sneeuw, liefste 🥰 ❤️',
     feest: 'kerst',
     tekst:
       'Vrolijk kerstfeest, daar in de sneeuw! Je cadeau is onderweg, alleen een beetje vertraagd. Vanaf woensdag 6 januari kun je hem afhalen bij je favoriete pakketpunt in Uddel. Niet retourneren, geen bon.',
