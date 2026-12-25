@@ -94,6 +94,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-26',
+    bijschrift:
+      'Kijk mij shinen in de botanische tuin🌞met het (zielige) boompje dat mijn naam draagt. Toch trots 🥹',
     feest: 'kerst',
     tekst:
       'Tweede kerstdag. Jij staat vanavond vast weer op een tafel in een après-skihut mee te brüllen met liedjes waarvan je de tekst niet kent. Ik zie het voor me en ik mis het nu al. Goed nieuws: we zijn precies halverwege.',
