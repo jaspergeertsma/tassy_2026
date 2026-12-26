@@ -102,6 +102,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-27',
+    bijschrift:
+      'Salamanca Market met een nieuwe smaakbeleving: Burrito Wallaby 😅 Vlees uit eigen tuin 🫣 Vandaag ben je onderweg naar huis.. nu ik nog 😏😘',
     tekst:
       'Soms zie ik iets moois en draai ik me om om het jou te laten zien. Dan sta je er niet. Ik bewaar ze allemaal, die momenten. Je krijgt ze straks in één keer.',
   },
