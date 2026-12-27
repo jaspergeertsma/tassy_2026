@@ -109,6 +109,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-28',
+    bijschrift:
+      'Geen nieuwe foto gemaakt die je nog niet hebt gekregen dus een oudje maar wel eentje waarbij ik mijn element ben 🥰😋😂 Als je dit leest heb je je eigen bed weer gevonden 🤤 Goed geslapen? 😘',
     tekst:
       'Stiekem hoop ik dat jij mij nét iets meer mist dan ik jou. Puur zodat ik dat straks kan inwrijven. Ik vrees alleen dat het gelijkspel wordt.',
   },
