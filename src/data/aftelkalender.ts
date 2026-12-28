@@ -116,6 +116,8 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-29',
+    bijschrift:
+      'Vandaag Bruny island! Eerst nog een beetje bewolkt maar later op de dag een zonnetje op de boot 🛥️ ☀️ Hoe is het in Harderwijk? 🫣😘',
     tekst:
       'Weer een hele dag onderweg. Uren in de auto, eindeloze bochten, één playlist. Ik heb de hele rit bedacht wat ik als eerste tegen je ga zeggen. Het is nog niet goed genoeg. Gelukkig heb ik nog acht dagen.',
   },
