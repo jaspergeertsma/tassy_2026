@@ -123,6 +123,7 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-30',
+    bijschrift: 'Naar de laatste stop van deze vakantie! Het aftellen is nu écht begonnen 🥳',
     tekst:
       'Er zit nu bijna 17.000 kilometer tussen ons. Ik heb het uitgerekend: als ik nu ga lopen, ben ik er ergens in 2028. Ik neem toch maar het vliegtuig.',
   },
