@@ -129,6 +129,7 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2026-12-31',
+    bijschrift: 'Oudejaarsdag! Geen thema foto vandaag want de oliebollen worden pas morgen gebakken en we komen net terug van een bezoekje aan m’n broertje z’n huis.. Ik kijk terug op het jaar en denk dan alleen maar aan dingen die aan jou gerelateerd zijn.. 🥰 Wat een bijzonder jaar ❤️ Heeel veel plezier op deze laatste dag van het jaar! 🥳',
     feest: 'oud',
     tekst:
       'Oudejaarsdag! Om twee uur ’s middags jouw tijd knalt hier het nieuwe jaar al. Dan proost ik op jou, en op 2027. Ik heb het gevoel dat de tijd ons dit jaar wat meer van zijn plannen gaat laten zien. Ik ben benieuwd. Jij toch ook?',
