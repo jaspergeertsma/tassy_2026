@@ -136,6 +136,7 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2027-01-01',
+    bijschrift: '2027 is aan! 🎆 En hoe het ook allemaal zal gaan: ik geniet intens van je en je doet er echt zoveel toe voor mij. 😍 ik hoop dat we het ook in 2027 weer geweldig gaan hebben samen. Dat we weer veel zullen lachen, gek doen, knijpen, rebelleren, verliefd zijn, serieuze gesprekken voeren, zoenen, en nog meer zoenen 😋.. alles met jou 🫠🥰\n\nIk wens je echt een geweldig 2027 toe🥰❤️🎆',
     feest: 'nieuw',
     tekst:
       'Gelukkig nieuwjaar. Ik was tien uur eerder in 2027 dan jij, en mijn eerste wens ging over jou. Ik vertel hem niet, anders komt hij niet uit. Woensdag kom ik hem in het echt brengen.',
