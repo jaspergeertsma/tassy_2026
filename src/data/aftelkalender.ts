@@ -143,6 +143,7 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2027-01-02',
+    bijschrift: 'De dag van de nieuwjaarsduik! 💦🥳 Wat afzien hier zeg! 🫣',
     tekst:
       'Statusupdate uit het verre zuiden: bruiner, uitgerust, ietsje ronder. Dat uitgeruste gaat over zodra ik terug ben. We hebben een hoop bila’s in te plannen om alle verloren tijd in te halen.',
   },
