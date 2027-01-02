@@ -149,6 +149,7 @@ export const quotes: DagQuote[] = [
   },
   {
     datum: '2027-01-03',
+    bijschrift: 'Hoogtepuntje én laatste activiteit vandaag! 🥳 Wandelingetje gemaakt en op 4 verschillende plekken even dippen in het bergmeer 😋 En jij wil natuurlijk bewijs, nou hier is het bewijs! Tot woensdag! ❤️🥰',
     tekst:
       'Laatste dagen hier. Ik merk dat ik in mijn hoofd al aan het inpakken ben. Niet omdat het hier niet mooi is, maar omdat het daar leuker is. Daar ben jij.',
   },
